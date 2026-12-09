@@ -68,3 +68,4 @@ All REST endpoints are versioned and namespaced by module — for example `/user
 * [Privy delegated access](privy-delegated-access.md) — enable server-side signing.
 * [KYC](kyc.md) — levels, limits, and provider verification.
 * [Subaccounts](subaccounts.md) — onboard and operate your own customers' accounts.
+* [Withdrawal destinations](withdrawal-destinations.md) — register and confirm the bank accounts and wallets you pay out to.
