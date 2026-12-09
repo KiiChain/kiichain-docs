@@ -33,6 +33,7 @@
   * [Privy delegated access](kiichain-pay/introduction/privy-delegated-access.md)
   * [KYC](kiichain-pay/introduction/kyc.md)
   * [Subaccounts](kiichain-pay/introduction/subaccounts.md)
+  * [Withdrawal destinations](kiichain-pay/introduction/withdrawal-destinations.md)
 * [Guides](kiichain-pay/guides/README.md)
   * [Quick Start](kiichain-pay/guides/quick-start/README.md)
     * [Creating an on-ramp](kiichain-pay/guides/quick-start/creating-an-on-ramp.md)
