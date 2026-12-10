@@ -29,7 +29,7 @@ In every case the destination must be **`confirmed`** and must belong to the acc
 ## Key concepts
 
 <table><thead><tr><th width="180">Concept</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><strong>Rail</strong></td><td>The payment network the destination uses, identified by <code>rail_code</code> and <code>rail_version</code> (for example <code>MX_SPEI</code> v1, <code>US_ACH</code> v1, <code>BR_PIX</code> v1 or <code>WALLET</code> v1). Each rail defines the fields the destination needs.</td></tr>
+<tr><td><strong>Rail</strong></td><td>The payment network the destination uses, identified by <code>rail_code</code> and <code>rail_version</code> (for example <code>MX_SPEI</code> v1, <code>US_ACH</code> v1, <code>BR_PIX</code> v1 or <code>WALLET</code> v1). Each rail defines the fields the destination needs. See <a href="supported-countries-and-rails.md">Supported countries and rails</a> for the full list.</td></tr>
 <tr><td><strong>Type</strong></td><td><code>bank</code> for fiat rails, <code>wallet</code> for the crypto rail. It comes from the rail.</td></tr>
 <tr><td><strong>Payload</strong></td><td>The rail-specific details: account number, CLABE, PIX key, wallet address, and so on. Its shape is described by the rail schema.</td></tr>
 <tr><td><strong>Scope</strong></td><td>Who receives the money. <code>self</code> (the default) is the account owner. <code>external</code> is a third party, also called a <strong>recipient</strong>. See <a href="#recipients-third-party-destinations">Recipients</a>.</td></tr>
