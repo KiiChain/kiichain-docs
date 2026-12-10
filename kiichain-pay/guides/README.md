@@ -120,7 +120,9 @@ To **create** one, first read the rail schema so you know which fields the `payl
 
 1. `GET /accounts/v1/rails/schemas?country={country}` → `schemas[]` of `{ rail_code, rail_version, country, type, schema }`, where `schema.fields[]` describes each required field (`name`, `type`, `optional`, `pattern`, `options`).
 2. `POST /accounts/v1/accounts/{accountId}/withdrawal_destinations` with `{ rail_code, rail_version, payload, name }`.
-3. `POST /accounts/v1/accounts/{accountId}/withdrawal_destinations/{destinationId}:confirm` with the `{ verify_code }` sent to you after registration. Skip this step on a [subaccount](../introduction/subaccounts.md#withdrawal-destinations): its destinations are confirmed on registration and no code is sent.
+3. `POST /accounts/v1/accounts/{accountId}/withdrawal_destinations/{destinationId}:confirm` with the `{ verify_code }` emailed to the account owner. Skip this step when the destination is already `confirmed`: that happens when you registered it with an `X-Mfa-Code` (users with MFA enabled) or on a [subaccount](../introduction/subaccounts.md#withdrawal-destinations).
+
+To pay a third party instead of yourself, register the destination as a **recipient** (`"scope": "external"`). [Withdrawal destinations](../introduction/withdrawal-destinations.md) covers the full flow, recipients, and provider approval.
 
 ### DEX-enabled tokens
 

@@ -16,6 +16,39 @@ Both this reference and the Postman collection are regenerated automatically on 
 [Generating API keys](../introduction/generating-api-keys.md) covers authentication and request signing. The [Guides](../guides/README.md) walk through full on-ramp, off-ramp, FX and DEX flows end to end.
 {% endhint %}
 
+## Withdrawal destinations and recipients
+
+Withdrawal destinations are the bank accounts and crypto wallets an account is paid out to. Their endpoints live in the [Accounts](accounts.md) module. Read [Withdrawal destinations](../introduction/withdrawal-destinations.md) for the concepts and the full flow.
+
+<table><thead><tr><th width="60">#</th><th width="380">Endpoint</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>1</td><td><code>GET /accounts/v1/rails/schemas</code></td><td>Lists the rails and the payload fields each one needs. <code>beneficiarySchema</code> is set on rails that accept recipients.</td></tr>
+<tr><td>2</td><td><code>POST /accounts/v1/accounts/{accountId}/withdrawal_destinations</code></td><td>Registers a destination. Send <code>X-Mfa-Code</code> if the user has MFA enabled. The response body is empty.</td></tr>
+<tr><td>3</td><td><code>GET /accounts/v1/accounts/{accountId}/withdrawal_destinations</code></td><td>Lists the destinations in every status. Use it to get the new destination's <code>id</code> and <code>status</code>.</td></tr>
+<tr><td>4</td><td><code>POST /accounts/v1/accounts/{accountId}/withdrawal_destinations/{destinationId}:confirm</code></td><td>Confirms a <code>pending</code> destination with the code emailed to the account owner. Not needed when it's already <code>confirmed</code>.</td></tr>
+<tr><td>-</td><td><code>PATCH /accounts/v1/accounts/{accountId}/withdrawal_destinations/{destinationId}</code></td><td>Renames a destination. Only <code>name</code> can change.</td></tr>
+<tr><td>-</td><td><code>DELETE /accounts/v1/accounts/{accountId}/withdrawal_destinations/{destinationId}</code></td><td>Deletes a pending or confirmed destination.</td></tr>
+</tbody></table>
+
+How a new destination gets confirmed:
+
+- **User with MFA enabled:** send the authenticator code in `X-Mfa-Code` when registering. The destination is created as `confirmed`.
+- **User without MFA:** the destination is created as `pending`. Confirm it with the emailed code, which expires after 24 hours and accepts 5 attempts.
+- **[Subaccount](../introduction/subaccounts.md#withdrawal-destinations) with an API key:** no MFA code is needed and the destination is created as `confirmed`.
+
+Only `confirmed` destinations can be used, as `withdraw_destination_id` (off-ramp, FX swap) or `destination_id` (on-ramp).
+
+### Recipients
+
+A **recipient** is a withdrawal destination that pays a **third party** instead of the account owner. There's no separate recipients endpoint: you use the same endpoints as above.
+
+- **Create:** register the destination with `"scope": "external"` and add the rail's `beneficiarySchema` fields to `payload`, next to the rail fields.
+- **List:** list the destinations and keep the entries whose `scope` is `external`.
+- **Confirm, rename and delete** work the same as for any destination.
+
+When you pay a recipient, the off-ramp provider must support third-party payouts, and it may review the recipient before the first payout. See [Recipients](../introduction/withdrawal-destinations.md#recipients-third-party-destinations) and [Provider approval](../introduction/withdrawal-destinations.md#provider-approval).
+
+<!-- NOTA PARA REVISIÓN: los endpoints de recipients de 1Money (/market/v1/providers/{providerId}/virtual-accounts/{customerId}/recipients) son de admin y su servicio está marcado INTERNAL, así que no salen en el swagger público ni se documentan aquí -->
+
 ## Try it in Postman
 
 You can explore the API in the **KiiChain Pay Backend** Postman collection. It has every endpoint in this reference, ready to run, with signing already wired up.
