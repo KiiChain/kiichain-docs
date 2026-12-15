@@ -1,3 +1,9 @@
+---
+description: >-
+  Kiijs-evm (@kiichain/kiijs-evm): TypeScript helpers to interact with the
+  KiiChain EVM using viem or ethers.js, including wallet network setup.
+---
+
 # Kiijs-evm
 
 ## @kiichain/kiijs-evm

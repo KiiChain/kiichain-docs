@@ -1,3 +1,9 @@
+---
+description: >-
+  KiiChain roadmap, Pillar 3: on-chain financial services, starting with US
+  virtual accounts so emerging-market users can receive and hold dollars.
+---
+
 # Part II: Pillar 3
 
 ### **Pillar 3: On-Chain Financial Services**
@@ -10,7 +16,7 @@
 \
 **Advantage.** Dollars arrive on rails counterparties already use and land on-chain, where they can be swapped into local currency (Pillar 1) or put to work (Pillar 2) immediately. Accounts are issued through regulated partners and it lets a user in supported territory receive and hold dollar.
 
-The third pillar addresses the demand underneath everything else in emerging markets: access to a wider range of financial services. A US virtual account gives a KiiChain user their own US account details (an account and routing number) capable of receiving USD via standard rails (ACH/wire), with incoming dollars settling into their on-chain balance as stablecoins.How it fits the stack. Virtual accounts sit on top of KiiChain Pay’s existing on/off-ramp architecture and its licensed-operator model.&#x20;
+The third pillar addresses the demand underneath everything else in emerging markets: access to a wider range of financial services. A US virtual account gives a KiiChain user their own US account details (an account and routing number) capable of receiving USD via standard rails (ACH/wire), with incoming dollars settling into their on-chain balance as stablecoins.How it fits the stack. Virtual accounts sit on top of KiiChain Pay’s existing on/off-ramp architecture and its licensed-operator model.
 
 The account is issued through regulated banking partners; the on-chain leg is native KiiChain. This is a deliberately partnership-and-compliance-heavy product; it lives or dies on the banking relationships and KYC/AML program behind it, and is sequenced accordingly.
 

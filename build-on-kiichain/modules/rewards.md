@@ -1,4 +1,10 @@
-# Rewards
+---
+description: >-
+  KiiChain Rewards module (Utility Rewards Module): pays staking rewards each
+  block from a prefunded pool through the fee collector.
+---
+
+# Rewards Module
 
 The rewards module (also called the Utility Rewards Module) pays staking rewards from a prefunded pool. Each block it moves tokens from its module account into the `fee_collector`, and the distribution module pays them out to validators and delegators in the same way as transaction fees.
 
@@ -41,15 +47,15 @@ amount    = inflation × supplyBase / blocksPerYear
 pay       = min(amount, moduleBalance)
 ```
 
-| Term                            | Meaning                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------- |
+| Term                            | Meaning                                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------- |
 | `bondedRatio`                   | Bonded tokens divided by total staking-token supply, read from the staking module |
-| `goalBonded`                    | Target bonded ratio (param `goal_bonded`)                                  |
-| `inflationRateChange`           | Steepness of the curve (param `inflation_rate_change`)                     |
-| `inflationMin` / `inflationMax` | Floor and ceiling on the annual emission rate                              |
-| `supplyBase`                    | Notional base used to size annual provisions (param `supply_base`)        |
-| `blocksPerYear`                 | Expected number of blocks per year (param `blocks_per_year`)               |
-| `moduleBalance`                 | Rewards module account balance in `token_denom`                            |
+| `goalBonded`                    | Target bonded ratio (param `goal_bonded`)                                         |
+| `inflationRateChange`           | Steepness of the curve (param `inflation_rate_change`)                            |
+| `inflationMin` / `inflationMax` | Floor and ceiling on the annual emission rate                                     |
+| `supplyBase`                    | Notional base used to size annual provisions (param `supply_base`)                |
+| `blocksPerYear`                 | Expected number of blocks per year (param `blocks_per_year`)                      |
+| `moduleBalance`                 | Rewards module account balance in `token_denom`                                   |
 
 If the calculated amount is larger than the module balance, the block pays only the balance.
 
@@ -79,11 +85,11 @@ Each block releases a fixed share of the annual provision (`annual / blocks_per_
 
 Default params, with `supply_base = 1000000000000000000000000000` (1,000,000,000 KII):
 
-| Bonded ratio | Inflation  | Annual provision | Per block  |
-| ------------ | ---------- | ---------------- | ---------- |
+| Bonded ratio | Inflation  | Annual provision | Per block   |
+| ------------ | ---------- | ---------------- | ----------- |
 | 0.335 (peak) | 2.1775%    | 21,775,000 KII   | \~1.380 KII |
 | 0.50         | \~1.6493%  | \~16,492,537 KII | \~1.045 KII |
-| 0.67 or more | 0% (floor) | 0                | 0          |
+| 0.67 or more | 0% (floor) | 0                | 0           |
 
 ### Each block
 
@@ -99,15 +105,15 @@ If reading the bonded ratio or sending the funds fails, the module logs the erro
 
 ### Params
 
-| Param                   | Default    | Rule                     | Description                                         |
-| ----------------------- | ---------- | ------------------------ | --------------------------------------------------- |
-| `token_denom`           | `akii`     | Valid denom              | Denom paid out                                      |
-| `goal_bonded`           | `0.67`     | `0 < x ≤ 1`              | Target bonded ratio                                 |
-| `inflation_min`         | `0`        | `≥ 0`                    | Floor on the annual rate                            |
-| `inflation_max`         | `0.20`     | `≥ inflation_min`        | Ceiling on the annual rate                          |
-| `supply_base`           | `0`        | `≥ 0`                    | Emission scale in base units. `0` turns emissions off |
-| `inflation_rate_change` | `0.13`     | `0 < x ≤ 1`              | Curve steepness                                     |
-| `blocks_per_year`       | `15778800` | `> 0`                    | Expected blocks per year                            |
+| Param                   | Default    | Rule              | Description                                           |
+| ----------------------- | ---------- | ----------------- | ----------------------------------------------------- |
+| `token_denom`           | `akii`     | Valid denom       | Denom paid out                                        |
+| `goal_bonded`           | `0.67`     | `0 < x ≤ 1`       | Target bonded ratio                                   |
+| `inflation_min`         | `0`        | `≥ 0`             | Floor on the annual rate                              |
+| `inflation_max`         | `0.20`     | `≥ inflation_min` | Ceiling on the annual rate                            |
+| `supply_base`           | `0`        | `≥ 0`             | Emission scale in base units. `0` turns emissions off |
+| `inflation_rate_change` | `0.13`     | `0 < x ≤ 1`       | Curve steepness                                       |
+| `blocks_per_year`       | `15778800` | `> 0`             | Expected blocks per year                              |
 
 ### Internal state
 
@@ -200,17 +206,17 @@ Set the deposit to at least the governance minimum deposit for the network. To s
 
 ### Queries
 
-| CLI                              | REST                                   | Returns                                                     |
-| -------------------------------- | -------------------------------------- | ----------------------------------------------------------- |
+| CLI                               | REST                                   | Returns                                                     |
+| --------------------------------- | -------------------------------------- | ----------------------------------------------------------- |
 | `kiichaind q rewards params`      | `GET /kiichain/rewards/v1/params`      | Module params                                               |
 | `kiichaind q rewards reward-pool` | `GET /kiichain/rewards/v1/reward-pool` | `total_released` and the module account balance (`balance`) |
 
 ### Events
 
-| Type                 | Attributes                                                   | When                                    |
-| -------------------- | ------------------------------------------------------------ | --------------------------------------- |
-| `update_params`      | —                                                            | Params are updated                      |
-| `reward_distributed` | `amount`, `total_released`, `inflation_rate`, `bonded_ratio` | A release is sent to the fee collector  |
+| Type                 | Attributes                                                   | When                                   |
+| -------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| `update_params`      | —                                                            | Params are updated                     |
+| `reward_distributed` | `amount`, `total_released`, `inflation_rate`, `bonded_ratio` | A release is sent to the fee collector |
 
 ### Upgrading from the release schedule
 
@@ -220,11 +226,11 @@ The upgrade migration deletes the old schedule, fills the new params with defaul
 
 The API package is now `kiichain.rewards.v1`. The old `kiichain.rewards.v1beta1` types are still registered so existing transactions and proposals decode:
 
-| v1beta1                 | Behavior                                                   |
-| ----------------------- | ---------------------------------------------------------- |
-| `MsgUpdateParams`       | Updates only `token_denom`                                 |
-| `MsgFundPool`           | Returns an error. Use a bank send to the module account.   |
-| `MsgChangeSchedule`     | Returns an error                                           |
-| `Query/Params`          | Returns `token_denom` only                                 |
-| `Query/RewardPool`      | Reports the module account balance as `community_pool`     |
-| `Query/ReleaseSchedule` | Returns an error                                           |
+| v1beta1                 | Behavior                                                 |
+| ----------------------- | -------------------------------------------------------- |
+| `MsgUpdateParams`       | Updates only `token_denom`                               |
+| `MsgFundPool`           | Returns an error. Use a bank send to the module account. |
+| `MsgChangeSchedule`     | Returns an error                                         |
+| `Query/Params`          | Returns `token_denom` only                               |
+| `Query/RewardPool`      | Reports the module account balance as `community_pool`   |
+| `Query/ReleaseSchedule` | Returns an error                                         |

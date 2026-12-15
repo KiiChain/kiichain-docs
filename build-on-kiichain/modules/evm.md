@@ -1,8 +1,14 @@
-# EVM
+---
+description: >-
+  KiiChain EVM module: full Ethereum Virtual Machine compatibility, so
+  developers can deploy Solidity contracts and use Ethereum tooling on KiiChain.
+---
+
+# EVM Module
 
 The **EVM Module** enables full Ethereum Virtual Machine compatibility within Kiichain, allowing developers to deploy and interact with Ethereum smart contracts using familiar tools like MetaMask, Remix, Hardhat, and Web3 libraries.
 
-This module is built on top of the  [Cosmos EVM implementation](https://github.com/cosmos/evm).
+This module is built on top of the [Cosmos EVM implementation](https://github.com/cosmos/evm).
 
 ## Overview
 
@@ -13,8 +19,6 @@ The `evm` module provides:
 * Full Solidity smart contract compatibility
 
 ## Available Messages and Transactions
-
-
 
 The EVM module provides several messages and transactions that users and developers can utilize:​
 

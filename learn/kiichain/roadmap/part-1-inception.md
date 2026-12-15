@@ -1,3 +1,9 @@
+---
+description: >-
+  Part 1 of the KiiChain roadmap: how KiiChain grew out of an OTC and B2B
+  payments desk in Latin America and the cross-border problems it solves.
+---
+
 # Part 1: Inception
 
 KiiChain did not begin as a blockchain. It began as a payments business.\
@@ -51,7 +57,7 @@ Where that leaves us today The[KiiChain App](https://pay.kiichain.io/)(Kii) laun
 * Fulfillment handles the liquidity. It's the market-maker side, making sure the counter-currency is actually posted and handling the accounting, fees, and rewards for whoever fills the order.
 * Settlement moves the money. It runs the swap in a single transaction, paying out both sides at once, with quote expiry and slippage checked at the moment it executes. This is the "atomic" part.
 
-For more information on the App, visit the documentation here ([Intro to Kii App](https://docs.kiiglobal.io/docs/kiichain-pay/introduction)) and review API documentation here ([Kii APIs](https://docs.kiiglobal.io/docs/kiichain-pay/api-reference))Here's a snapshot of where Kii stands today, by the numbers:
+For more information on the App, visit the documentation here ([Intro to KiiChain App](https://docs.kiiglobal.io/docs/kiichain-pay/introduction)) and review API documentation here ([Kii APIs](https://docs.kiiglobal.io/docs/kiichain-pay/api-reference))Here's a snapshot of where Kii stands today, by the numbers:
 
 * Over $600M in cumulative transaction volume across the platform, growing at roughly 10% month over month. About 90% of that volume comes from enterprise clients, through both a B2B model and a B2B2C model, with retail accounting for the remaining 10%. The main flows moving across Kii are remittances, import and export settlement, market-maker activity, and more. On the enterprise side, Kii runs a strong business development motion, onboarding both direct clients and channel partners, backed by a six-person regional business development and marketing team and a steady on-the-ground presence at industry conferences that builds brand awareness and traction. On the retail side, that reach extends through B2B2C distribution, a remittance service, and on-chain financial services.
 * 350,000+ users, and an incentivized testnet (Oro) that drew over 366,000 participants.

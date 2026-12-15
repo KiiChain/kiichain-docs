@@ -1,3 +1,9 @@
+---
+description: >-
+  KiiChain Oracle module: validators submit price feeds and exchange rates
+  on-chain for other modules and EVM or Wasm smart contracts.
+---
+
 # Oracle
 
 The Oracle module brings up price feeds and exchange rates to Kiichain.

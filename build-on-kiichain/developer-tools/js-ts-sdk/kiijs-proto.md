@@ -1,3 +1,9 @@
+---
+description: >-
+  Kiijs-proto (@kiichain/kiijs-proto): TypeScript types and RPC query clients to
+  query KiiChain Cosmos modules and build and broadcast messages.
+---
+
 # Kiijs-proto
 
 ## @kiichain/kiijs-evm

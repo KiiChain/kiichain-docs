@@ -2,7 +2,7 @@
 description: How to deploy smart contracts
 ---
 
-# Smart contracts
+# Smart Contracts
 
 Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** Developers can choose between any of the two to create amazing dApps.
 
@@ -10,7 +10,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
 
 ## Working with Cosmwasm
 
-#### Prerequisites
+### Prerequisites
 
 *   Install Rust and CosmWasm toolchain:
 
@@ -33,7 +33,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
     cargo schema
     ```
 
-#### Upload and Instantiate the Contract
+### Upload and Instantiate the Contract
 
 1.  **Store the Contract**
 
@@ -55,7 +55,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
 
 ## Working with EVM
 
-#### Prerequisites
+### Prerequisites
 
 *   Install **Node.js** and **Hardhat**:
 
@@ -70,7 +70,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
     npm install --save-dev @nomicfoundation/hardhat-toolbox
     ```
 
-#### Write and Compile the Smart Contract
+### Write and Compile the Smart Contract
 
 1.  Create a Solidity file (`MyContract.sol`) in `contracts/`:
 
@@ -96,7 +96,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
     npx hardhat compile
     ```
 
-#### Deploy the Smart Contract
+### Deploy the Smart Contract
 
 1.  Create a deployment script (`scripts/deploy.js`):
 
@@ -121,7 +121,7 @@ Kiichain supports **natively supports both CosmWasm and EVM smart contracts.** D
     npx hardhat run scripts/deploy.js --network kiichain
     ```
 
-#### Interact with the Deployed Contract
+### Interact with the Deployed Contract
 
 *   **Using Hardhat Console**:
 

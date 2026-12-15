@@ -1,3 +1,9 @@
+---
+description: >-
+  Kiijs-utils (@kiichain/kiijs-utils): TypeScript utilities for KiiChain, such
+  as hex to bech32 address conversion and ETHSECP256-1 signing helpers.
+---
+
 # Kiijs-utils
 
 ## @kiichain/kiijs-utils

@@ -1,4 +1,10 @@
-# TokenFactory
+---
+description: >-
+  KiiChain TokenFactory module: any account can create its own token, named
+  factory/{creator address}/{subdenom}, and mint or burn it.
+---
+
+# TokenFactory Module
 
 ## Token Factory
 
@@ -21,7 +27,7 @@ This allows them to:
 
 #### CreateDenom
 
-Creates a denom  `factory/{creator address}/{subdenom}` given the denom creator address and the subdenom. Subdenoms can contain `[a-zA-Z0-9./]`.
+Creates a denom `factory/{creator address}/{subdenom}` given the denom creator address and the subdenom. Subdenoms can contain `[a-zA-Z0-9./]`.
 
 ```go
 message MsgCreateDenom {

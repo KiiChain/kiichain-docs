@@ -1,3 +1,9 @@
+---
+description: >-
+  KiiChain Fee Abstraction module: pay transaction fees in tokens other than
+  KII, such as stablecoins, for a more flexible user experience.
+---
+
 # Fee Abstraction
 
 The Fee Abstraction module allows the payment of transaction fees in other arbitrary tokens different from the native token of the chain. This allows users to pay for fees in a more flexible way, using stablecoins, for example.

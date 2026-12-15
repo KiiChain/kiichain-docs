@@ -1,3 +1,9 @@
+---
+description: >-
+  KiiChain roadmap, Pillar 2: yield vaults, with liquidity vaults on on-chain
+  lending protocols and FX vaults holding tokenized government bonds.
+---
+
 # Part II: Pillar 2
 
 ### Pillar 2: Yield vaults

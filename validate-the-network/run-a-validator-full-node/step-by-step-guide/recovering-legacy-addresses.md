@@ -8,10 +8,10 @@ With the upcoming Kiichain upgrade, wallet key handling is changing to support E
 
 ## What’s Changing?
 
-#### **1. New Key Type**
+### **1. New Key Type**
 
-* Old Type: `secp256k1`&#x20;
-* New Type: `eth_secp256k1`&#x20;
+* Old Type: `secp256k1`
+* New Type: `eth_secp256k1`
 
 > This enables Ethereum-compatible signatures (e.g., MetaMask, Keplr EVM support).
 

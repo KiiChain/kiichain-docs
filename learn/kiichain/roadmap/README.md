@@ -22,17 +22,17 @@ Together they move Kii from a place to settle an FX swap to a place to hold, ear
 
 **Status at a glance**
 
-| What                                                                  | Status    | When     |
-| --------------------------------------------------------------------- | --------- | -------- |
-| Mainnet, Kii App, Atomic Quote Network, exchange listings and bridges | Live      | Now      |
-| COP, BRL and MXN corridors                                            | Live      | Now      |
-| Advanced fiat-pair FX swap page; Tron USDT (TRC-20) swap and bridge   | Committed | Sep 2026 |
-| Network-wide CosmWasm on testnet; multistep pay orchestration         | Committed | Oct 2026 |
-| First liquidity vaults and short-duration Treasury vaults             | Committed | Oct 2026 |
-| USD and ARS corridors; US virtual accounts                            | Committed | Nov 2026 |
-| JPY corridor                                                          | Committed | Dec 2026 |
-| EUR / GBP corridors                                                   | Committed | Feb 2027 |
-| CLP and PEN corridors                                                 | Committed | Q1 2027  |
+| What                                                                       | Status    | When     |
+| -------------------------------------------------------------------------- | --------- | -------- |
+| Mainnet, KiiChain App, Atomic Quote Network, exchange listings and bridges | Live      | Now      |
+| COP, BRL and MXN corridors                                                 | Live      | Now      |
+| Advanced fiat-pair FX swap page; Tron USDT (TRC-20) swap and bridge        | Committed | Sep 2026 |
+| Network-wide CosmWasm on testnet; multistep pay orchestration              | Committed | Oct 2026 |
+| First liquidity vaults and short-duration Treasury vaults                  | Committed | Oct 2026 |
+| USD and ARS corridors; US virtual accounts                                 | Committed | Nov 2026 |
+| JPY corridor                                                               | Committed | Dec 2026 |
+| EUR / GBP corridors                                                        | Committed | Feb 2027 |
+| CLP and PEN corridors                                                      | Committed | Q1 2027  |
 
 |                                       |                  |            |
 | ------------------------------------- | ---------------- | ---------- |

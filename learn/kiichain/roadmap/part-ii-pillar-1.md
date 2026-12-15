@@ -1,3 +1,10 @@
+---
+description: >-
+  KiiChain roadmap, Pillar 1: expanding on-chain FX, new territories and
+  protocol rails to fix fragmented emerging-market FX and shallow dollar
+  liquidity.
+---
+
 # Part II: Pillar 1
 
 The product roadmap is organized around three pillars we are building now, followed by future concepts the network enables. The strategy is consistent with how KiiChain was built: each pillar extends an asset or flow that is already live, rather than betting on a new one.The three near-term pillars are:(1) Kii expanding on-chain FX, territories, and protocol rails (2) Yield Vaults, (3) On-Chain Financial Services.
