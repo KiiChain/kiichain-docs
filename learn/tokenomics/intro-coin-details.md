@@ -104,13 +104,10 @@ KII supports core functions across the network, including:
 * **Network security:** Validators and delegators use KII to participate in staking and secure the network.
 * **Governance:** KII supports participation in protocol-level governance and network decisions.
 * **Ecosystem incentives:** Eligible active users may participate in usage-based incentive mechanisms designed to support trading activity, network participation, liquidity, and ecosystem growth.
-* **veKII:** Eligible active ecosystem participants may access veKII through supported ecosystem activity and voluntary KII locking, enabling participation in supported functions such as governance, fee discounts, and additional governance-controlled utility features.
 
 ### Rewards Built Around Participation <a href="#id-8e66" id="id-8e66"></a>
 
 KiiChain’s rewards infrastructure is designed around a simple principle: Real participation should drive ecosystem incentives. The Utility Rewards Module distributes staking rewards according to predefined onchain parameters from a finite, prefunded rewards pool. It does not mint additional KII as part of reward distributions.
-
-KII Trading Rewards follows the same participation-first philosophy. The program is designed to incentivize eligible activity across KiiChain’s financial infrastructure rather than passive token ownership. Importantly, purchasing or holding KII does not automatically provide access to KII Trading Rewards, veKII, or yield. Participation in KII Trading Rewards is limited to eligible active app traders who satisfy the applicable participation requirements. Rewards are variable, are not guaranteed, and depend on user activity and applicable protocol parameters.
 
 ### Fixed Supply, Real Scarcity <a href="#id-8a47" id="id-8a47"></a>
 
@@ -147,4 +144,3 @@ And for KII itself, it means utility is designed around participation in the net
 KiiChain is a collective effort across builders, users, validators, stakers, holders, developers, and contributors. The tokenomics reflect that structure. With a fixed 1.8 billion KII supply, more than 72% allocated across Community and Foundation initiatives, structured long-term allocations for builders and investors, and utility connected to real network participation, KII is designed to grow alongside the ecosystem it powers.
 
 The principle behind the model is simple: the strongest networks are built when incentives are aligned, supply is disciplined, and real economic activity drives participation. KiiChain’s tokenomics are not designed around a single launch event. They are designed for the network that comes after it.
-
