@@ -43,25 +43,31 @@ The response is a signed `quote` envelope. You pass it back **unchanged** in the
 ```json
 {
   "quote": {
-    "quote_payload": {
+    "quotePayload": {
       "id": "9b2c1d0e-3f4a-5b6c-7d8e-9f0a1b2c3d4e",
-      "account_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
-      "target_id": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
-      "target_type": "onramp",
-      "asset_in": { "code": "BRL", "type": "fiat", "amount": "100" },
-      "asset_out": { "code": "USDC", "type": "crypto", "amount": "19500000" },
-      "product_fee": { "code": "BRL", "type": "fiat", "amount": "1.5" },
-      "price": "0.195",
-      "expiration_date": "2026-07-15T18:45:00Z",
-      "exp": 1784138700
+      "accountId": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "targetId": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
+      "targetType": "onramp",
+      "assetIn": { "code": "BRL", "type": "fiat", "amount": "100" },
+      "assetOut": { "code": "USDC", "type": "crypto", "amount": "19500000" },
+      "productFee": { "code": "BRL", "type": "fiat", "amount": "1.5" },
+      "rate": {
+        "base": { "code": "USDC", "type": "crypto" },
+        "quote": { "code": "BRL", "type": "fiat" },
+        "price": "5.0513"
+      },
+      "expirationDate": "2026-07-15T18:45:00Z",
+      "exp": "1784138700"
     },
     "signature": "MEUCIQD…"
   }
 }
 ```
 
+`rate.price` is how many units of `rate.quote` one unit of `rate.base` is worth, before fees: here 5.0513 BRL per USDC. Read the rate from `rate`. The payload also has a `price` field with the same value, but it's deprecated and will be removed on 2027-01-21.
+
 {% hint style="warning" %}
-Quotes expire (`expiration_date` / `exp`). Create the on-ramp promptly, and request a fresh quote if it lapses.
+Quotes expire (`expirationDate` / `exp`). Create the on-ramp promptly, and request a fresh quote if it lapses.
 {% endhint %}
 
 ## Step 2 — Create the on-ramp
