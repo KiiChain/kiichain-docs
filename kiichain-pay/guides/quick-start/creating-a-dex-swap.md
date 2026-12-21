@@ -14,7 +14,7 @@ DEX swaps will change heavily in the upcoming months, especially once the beta p
 A **DEX swap** exchanges one token for another **on-chain**, routed through a decentralized exchange. It is **permissionless**: no account, no KYC, and **no activity** is created. You ask for a quote, and KiiChain Pay returns a ready-to-sign transaction (plus any ERC-20 approval) that **you sign and broadcast from your own wallet**. Routing is handled for you across chains.
 
 {% hint style="info" %}
-This is different from an [FX swap](creating-an-fx-swap.md). An FX swap is a **custodial, tracked activity** (a ticket) that KiiChain Pay settles for you. A DEX swap is a plain on-chain swap you broadcast yourself — there is nothing to track through `display_status`, only the on-chain transaction.
+This is different from an [FX swap](creating-an-fx-swap.md). An FX swap is a **custodial, tracked activity** (a ticket) that KiiChain Pay settles for you. A DEX swap is a plain on-chain swap you broadcast yourself — there is nothing to track through `displayStatus`, only the on-chain transaction.
 {% endhint %}
 
 ## At a glance
