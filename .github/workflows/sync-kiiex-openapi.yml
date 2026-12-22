@@ -66,25 +66,11 @@ jobs:
           python3 scripts/generate_api_reference.py \
             --swagger "$SWAGGER_PATH"
 
-      # Publish the raw OpenAPI spec to GitBook
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Publish OpenAPI spec to GitBook
-        env:
-          GITBOOK_TOKEN: ${{ secrets.GITBOOK_TOKEN }}
-        run: |
-          npm install -g @gitbook/cli
-          gitbook openapi publish \
-            --spec kiichain-pay-swagger \
-            --organization ks86i4iqH9J4cIKjsWqx \
-            "$SWAGGER_PATH"
-
-      # Drop the cloned kiiex-backend
+      # Keep a copy of the spec for the publish step, then drop the cloned kiiex-backend
       - name: Remove kiiex-backend checkout
-        run: rm -rf kiiex-backend-src
+        run: |
+          cp "$SWAGGER_PATH" "$RUNNER_TEMP/kiiex_openapi_public.swagger.json"
+          rm -rf kiiex-backend-src
 
       # Commit and push changes if any
       - name: Open PR with any changes
@@ -106,3 +92,20 @@ jobs:
             api-reference
           committer: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+
+      # Publish the raw OpenAPI spec to GitBook
+      # Runs after the PR step so a GitBook failure does not block the markdown sync
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Publish OpenAPI spec to GitBook
+        env:
+          GITBOOK_TOKEN: ${{ secrets.GITBOOK_TOKEN }}
+        run: |
+          npm install -g @gitbook/cli
+          gitbook openapi publish \
+            --spec kiichain-pay-swagger \
+            --organization ks86i4iqH9J4cIKjsWqx \
+            "$RUNNER_TEMP/kiiex_openapi_public.swagger.json"

@@ -17,7 +17,7 @@ An **FX swap** exchanges one crypto asset for another as a **custodial, tracked 
 <tr><td><strong>User acts</strong></td><td>On-chain — executes the returned transaction</td></tr>
 <tr><td><strong>On-chain signing</strong></td><td>Delegated Kii Wallet (server-side) or external wallet (self-sign)</td></tr>
 <tr><td><strong>You need</strong></td><td>A KYC-verified account, an <code>instrument_id</code>, a delegated Kii Wallet (for the primary path), and optionally a <code>withdraw_destination_id</code> to redirect the output</td></tr>
-<tr><td><strong>Tracks via</strong></td><td><code>display_status</code> on the activity</td></tr>
+<tr><td><strong>Tracks via</strong></td><td><code>displayStatus</code> on the activity</td></tr>
 </tbody></table>
 
 ## Prerequisites
@@ -35,10 +35,10 @@ curl "https://backend.pay.kiichain.io/market/v1/instruments/$KII_INSTRUMENT_ID/q
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
-The response is a signed `quote` envelope with `target_type: "swap"`; pass it back unchanged. Quotes expire — check `expiration_date` / `exp`.
+The response is a signed `quote` envelope with `targetType: "swap"`; pass it back unchanged. Quotes expire — check `expirationDate` / `exp`.
 
 {% hint style="info" %}
-An instrument has a `product_base` (input) and `product_quote` (output). Use `GET /market/v1/instruments/{id}/limits?side=sell` to read `min_base_amount` / `max_base_amount` before quoting.
+An instrument has a `productBase` (input) and `productQuote` (output). Use `GET /market/v1/instruments/{instrumentId}/limits?side=sell` to read `limits.minBaseAmount` / `limits.maxBaseAmount` before quoting.
 {% endhint %}
 
 ## Step 2 — Create the swap
@@ -70,13 +70,14 @@ The response holds the new `ticket` and the `transactions` to execute on-chain:
   "ticket": {
     "id": "c0ffee00-1234-5678-9abc-def012345678",
     "type": "swap",
-    "display_status": "pending"
+    "instrumentId": "4e3d2c1b-0a9f-8e7d-6c5b-4a3f2e1d0c9b",
+    "displayStatus": "pending"
   },
   "transactions": [
     {
       "evm": {
         "type": "kiisettlement",
-        "chain_id": "1336",
+        "chainId": "1336",
         "from": "0x1A2b3C4d5E6f7A8b9C0d1E2f3A4b5C6d7E8f9A0b",
         "to": "0xSettlementContractAddress…",
         "value": "0",
@@ -86,6 +87,10 @@ The response holds the new `ticket` and the `transactions` to execute on-chain:
   ]
 }
 ```
+
+{% hint style="warning" %}
+Read the instrument from `instrumentId`. The ticket still returns `swapInstrumentId` with the same ID, but it's deprecated and will be removed on 2027-01-21.
+{% endhint %}
 
 As with off-ramp, an `approval` transaction is prepended when the token needs an ERC-20 allowance — execute the list **in order**.
 
@@ -108,11 +113,11 @@ KiiChain Pay signs and broadcasts from your delegated Kii Wallet (gas sponsored)
 
 ### With an external wallet
 
-Sign and broadcast each `evm` transaction (`chain_id`, `to`, `value`, `data`) yourself. Re-fetch the outstanding transaction any time with `GET /tickets/v1/{ticketId}/pending_user_actions`.
+Sign and broadcast each `evm` transaction (`chainId`, `to`, `value`, `data`) yourself. Re-fetch the outstanding transaction any time with `GET /tickets/v1/{ticketId}/pending_user_actions`.
 
 ## Step 4 — Track to completion
 
-Poll the activity and watch `display_status`.
+Poll the activity and watch `displayStatus`.
 
 ```bash
 curl "https://backend.pay.kiichain.io/tickets/v1/$KII_TICKET_ID" \
@@ -179,13 +184,13 @@ const TERMINAL = new Set([
   "refunded",
   "expired",
 ]);
-let status = ticket.display_status;
+let status = ticket.displayStatus;
 while (!TERMINAL.has(status)) {
   await new Promise((r) => setTimeout(r, 5000));
   const res = await kiiFetch("GET", `/tickets/v1/${ticket.id}`).then((r) =>
     r.json(),
   );
-  status = res.ticket.display_status;
+  status = res.ticket.displayStatus;
   console.log("status:", status);
 }
 console.log(status === "fulfilled" ? "Swap complete 🎉" : `Ended as ${status}`);

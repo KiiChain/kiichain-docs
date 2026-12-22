@@ -17,7 +17,7 @@ An **off-ramp** converts **crypto into fiat**, paid out to a bank account. Unlik
 <tr><td><strong>User acts</strong></td><td>On-chain — executes the returned transaction</td></tr>
 <tr><td><strong>On-chain signing</strong></td><td>Delegated Kii Wallet (server-side) or external wallet (self-sign)</td></tr>
 <tr><td><strong>You need</strong></td><td>A KYC-verified account, an off-ramp <code>products_provider_id</code>, a <strong>bank</strong> <code>withdraw_destination_id</code>, and a delegated Kii Wallet (for the primary path)</td></tr>
-<tr><td><strong>Tracks via</strong></td><td><code>display_status</code> on the activity</td></tr>
+<tr><td><strong>Tracks via</strong></td><td><code>displayStatus</code> on the activity</td></tr>
 </tbody></table>
 
 ## Prerequisites
@@ -46,7 +46,7 @@ curl "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_PP_ID/qu
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
-The response is a signed `quote` envelope with `target_type: "offramp"`; pass it back unchanged in the next step. Quotes expire — check `expiration_date` / `exp`.
+The response is a signed `quote` envelope with `targetType: "offramp"`; pass it back unchanged in the next step. Quotes expire — check `expirationDate` / `exp`.
 
 ## Step 2 — Create the off-ramp
 
@@ -74,13 +74,14 @@ The response holds the new `ticket` **and** the `transactions` you must execute 
   "ticket": {
     "id": "c0ffee00-1234-5678-9abc-def012345678",
     "type": "offramp",
-    "display_status": "pending"
+    "instrumentId": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
+    "displayStatus": "pending"
   },
   "transactions": [
     {
       "evm": {
         "type": "kiifulfillment",
-        "chain_id": "1336",
+        "chainId": "1336",
         "from": "0x1A2b3C4d5E6f7A8b9C0d1E2f3A4b5C6d7E8f9A0b",
         "to": "0xRouterContractAddress…",
         "value": "0",
@@ -90,6 +91,10 @@ The response holds the new `ticket` **and** the `transactions` you must execute 
   ]
 }
 ```
+
+{% hint style="warning" %}
+Read the rail from `instrumentId`. The ticket still returns `productProviderId` with the same ID, but it's deprecated and will be removed on 2027-01-21.
+{% endhint %}
 
 {% hint style="info" %}
 If the token needs an ERC-20 allowance, an `approval` transaction is prepended to the list. Execute the transactions **in order**.
@@ -124,20 +129,20 @@ This path requires a **delegated** Kii Wallet. Without delegation the call error
 
 ### With an external wallet
 
-If the user holds their own keys, don't call KiiChain Pay to sign. Take each `evm` transaction's `chain_id`, `to`, `value`, and `data`, then sign and broadcast it with your own signer (for example, viem's `sendTransaction`). KiiChain Pay observes the on-chain event and advances the activity.
+If the user holds their own keys, don't call KiiChain Pay to sign. Take each `evm` transaction's `chainId`, `to`, `value`, and `data`, then sign and broadcast it with your own signer (for example, viem's `sendTransaction`). KiiChain Pay observes the on-chain event and advances the activity.
 
-You can re-fetch the outstanding transaction at any time while the activity is open with `GET /tickets/v1/{ticketId}/pending_user_actions` (it returns a `transaction_payload`).
+You can re-fetch the outstanding transaction at any time while the activity is open with `GET /tickets/v1/{ticketId}/pending_user_actions` (it returns a `transactionPayload`).
 
 ## Step 4 — Track to completion
 
-Poll the activity and watch `display_status`.
+Poll the activity and watch `displayStatus`.
 
 ```bash
 curl "https://backend.pay.kiichain.io/tickets/v1/$KII_TICKET_ID" \
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
-After your transaction confirms, the activity runs an AML check, then provider processing, then pays out — `display_status` moves through `processing` to **`fulfilled`** when the fiat is sent to the bank account. If the AML check or provider rejects the transfer, the crypto is returned and the activity ends as **`refunded`** (or `canceled` / `failed`). While the activity is awaiting on-chain confirmation you can cancel it — `GET /tickets/v1/{ticketId}/user_txs` returns a `cancel` transaction when that action is available.
+After your transaction confirms, the activity runs an AML check, then provider processing, then pays out — `displayStatus` moves through `processing` to **`fulfilled`** when the fiat is sent to the bank account. If the AML check or provider rejects the transfer, the crypto is returned and the activity ends as **`refunded`** (or `canceled` / `failed`). While the activity is awaiting on-chain confirmation you can cancel it — `GET /tickets/v1/{ticketId}/user_txs` returns a `cancel` transaction when that action is available.
 
 ## Full example
 
@@ -151,17 +156,17 @@ const ADDRESS = process.env.KII_ADDRESS!; // your 0x… wallet address
 const WITHDRAW_DEST_ID = process.env.KII_WITHDRAW_DEST_ID!; // confirmed bank destination
 
 // 1 · Find an off-ramp rail (USDC → BRL) and quote 25 USDC (atoms).
-const { products_providers } = await kiiFetch(
+const { productsProviders } = await kiiFetch(
   "GET",
   `/market/v1/products-providers?account_id=${ACCOUNT_ID}`,
 ).then((r) => r.json());
 
-const rail = products_providers.find(
+const rail = productsProviders.find(
   (pp: any) =>
     pp.type === "offramp" &&
     pp.enabled &&
-    pp.product.chain_token?.token.symbol === "USDC" &&
-    pp.fiat_asset.code === "BRL",
+    pp.product.chainToken?.token.symbol === "USDC" &&
+    pp.fiatAsset.code === "BRL",
 );
 if (!rail) throw new Error("no matching off-ramp rail");
 
@@ -207,13 +212,13 @@ const TERMINAL = new Set([
   "refunded",
   "expired",
 ]);
-let status = ticket.display_status;
+let status = ticket.displayStatus;
 while (!TERMINAL.has(status)) {
   await new Promise((r) => setTimeout(r, 5000));
   const res = await kiiFetch("GET", `/tickets/v1/${ticket.id}`).then((r) =>
     r.json(),
   );
-  status = res.ticket.display_status;
+  status = res.ticket.displayStatus;
   console.log("status:", status);
 }
 console.log(

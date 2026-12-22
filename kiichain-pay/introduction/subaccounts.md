@@ -38,11 +38,11 @@ Some endpoints only make sense on the company account itself and are refused whe
 
 ## Onboarding a customer
 
-The examples assume `KII_API_KEY` holds the company's API key and `KII_ACCOUNT_ID` the company's account ID. Write requests also carry the `x-timestamp` and `x-signature` headers described in [Sign write requests](generating-api-keys.md#4.-sign-write-requests).
+The examples assume `KII_API_KEY` holds the company's API key, `KII_ACCOUNT_ID` the company's account ID, and `KII_MFA_CODE` the current code from the company user's authenticator app. Write requests also carry the `x-timestamp` and `x-signature` headers described in [Sign write requests](generating-api-keys.md#4.-sign-write-requests).
 
 ### 1. Create the subaccount
 
-`POST /accounts/v1/accounts/{accountId}/subaccounts`, where `{accountId}` is the company's account. Requires `accounts.subaccounts.write`.
+`POST /accounts/v1/accounts/{accountId}/subaccounts`, where `{accountId}` is the company's account. Requires `accounts.subaccounts.write`, MFA enabled on the company user, and their current code in `X-Mfa-Code`, also when you call it with an API key.
 
 <table><thead><tr><th width="150">Field</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td>The subaccount's name, usually the customer's name (1–64 characters). Required.</td></tr><tr><td><code>country</code></td><td>The customer's country, ISO 3166-1 alpha-3 (e.g. <code>BRA</code>). Required.</td></tr><tr><td><code>external_ref</code></td><td>Your own identifier for the customer, unique within your company (1–128 characters). Optional.</td></tr></tbody></table>
 
@@ -51,6 +51,7 @@ curl -X POST "https://backend.pay.kiichain.io/accounts/v1/accounts/$KII_ACCOUNT_
   -H "Authorization: APIKey $KII_API_KEY" \
   -H "x-timestamp: $KII_TIMESTAMP" \
   -H "x-signature: $KII_SIGNATURE" \
+  -H "X-Mfa-Code: $KII_MFA_CODE" \
   -H "Idempotency-Key: $(uuidgen)" \
   -H "Content-Type: application/json" \
   -d '{
@@ -85,7 +86,7 @@ To find subaccounts later, `GET /accounts/v1/accounts/{accountId}/subaccounts` l
 
 ### 2. Send the customer a KYC link
 
-`POST /accounts/v1/accounts/{accountId}/subaccounts/{subaccountId}/kyc/link` returns a link to the hosted Sumsub verification page for that subaccount. Send it to your customer, by email, chat or inside your app. Requires `accounts.subaccounts.write`.
+`POST /accounts/v1/accounts/{accountId}/subaccounts/{subaccountId}/kyc/link` returns a link to the hosted Sumsub verification page for that subaccount. Send it to your customer, by email, chat or inside your app. Requires `accounts.subaccounts.write` and `X-Mfa-Code`, like creating the subaccount.
 
 <table><thead><tr><th width="150">Field</th><th>Description</th></tr></thead><tbody><tr><td><code>lang</code></td><td>Two-letter language of the verification page (e.g. <code>en</code>, <code>es</code>, <code>pt</code>). Optional.</td></tr></tbody></table>
 
@@ -94,6 +95,7 @@ curl -X POST "https://backend.pay.kiichain.io/accounts/v1/accounts/$KII_ACCOUNT_
   -H "Authorization: APIKey $KII_API_KEY" \
   -H "x-timestamp: $KII_TIMESTAMP" \
   -H "x-signature: $KII_SIGNATURE" \
+  -H "X-Mfa-Code: $KII_MFA_CODE" \
   -H "Content-Type: application/json" \
   -d '{ "lang": "pt" }'
 ```
@@ -193,7 +195,7 @@ You don't need to do anything for this. Because the company's integration has no
 * `POST /blockchain/v1/accounts/{accountId}/wallets/internal/sign-typed-data`
 * `POST /accounts/v1/accounts/{accountId}/withdrawal_destinations`
 
-The same calls from a dashboard login, or on the company's own account, still require MFA.
+The same calls from a dashboard login, or on the company's own account, still require MFA. Creating a subaccount and its KYC link always require it, because they're called on the company's account.
 
 ## Next steps
 

@@ -45,6 +45,20 @@ def sort_endpoints(endpoints: list[tuple[str, str]]) -> list[tuple[str, str]]:
     # Alphabetical by path, then by method
     return sorted(endpoints, key=lambda pm: (pm[0], pm[1]))
 
+# Helper function to read the frontmatter of the existing pages
+# The block is kept as raw text so that GitBook fields (e.g. description) survive regeneration
+def read_frontmatter(api_ref_dir: Path) -> dict[str, str]:
+    frontmatter: dict[str, str] = {}
+    for md_file in api_ref_dir.glob("*.md"):
+        lines = md_file.read_text().split("\n")
+        if not lines or lines[0].strip() != "---":
+            continue
+        end_idx = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+        if end_idx is None:
+            continue
+        frontmatter[md_file.name] = "\n".join(lines[:end_idx + 1]) + "\n"
+    return frontmatter
+
 # Helper function to clear old pages
 # This clean all the generated pages in the api_ref_dir except for README.md
 def clear_old_pages(api_ref_dir: Path, dry_run: bool) -> None:
@@ -62,9 +76,10 @@ def clear_old_pages(api_ref_dir: Path, dry_run: bool) -> None:
             md_file.unlink()
 
 # Helper function to render a page for a module
-def render_page(module: str, endpoints: list[tuple[str, str]]) -> str:
+def render_page(module: str, endpoints: list[tuple[str, str]], frontmatter: str = "") -> str:
     # Render the page content for a module
-    lines = [f"# {module.capitalize()}", ""]
+    lines = [frontmatter] if frontmatter else []
+    lines += [f"# {module.capitalize()}", ""]
     for path, method in endpoints:
         lines.append(f'{{% openapi-operation spec="{SPEC_NAME}" path="{path}" method="{method}" %}}')
         lines.append("{% endopenapi-operation %}")
@@ -73,13 +88,13 @@ def render_page(module: str, endpoints: list[tuple[str, str]]) -> str:
     return "\n".join(lines).rstrip("\n") + "\n"
 
 # Helper function to write module pages
-def write_module_pages(api_ref_dir: Path, modules: dict[str, list[tuple[str, str]]], dry_run: bool) -> None:
+def write_module_pages(api_ref_dir: Path, modules: dict[str, list[tuple[str, str]]], frontmatter: dict[str, str], dry_run: bool) -> None:
     # Iterate all the modules and enpoints
     for module, endpoints in modules.items():
         # Set the path
         page_path = api_ref_dir / f"{module}.md"
         # Create the content by rendering the page
-        content = render_page(module, sort_endpoints(endpoints))
+        content = render_page(module, sort_endpoints(endpoints), frontmatter.get(page_path.name, ""))
         print(f"writing {page_path.relative_to(DOCS_ROOT)} ({len(endpoints)} endpoints)")
         if not dry_run:
             page_path.write_text(content)
@@ -134,10 +149,11 @@ def main() -> None:
     paths = load_paths(args.swagger)
     modules = group_by_module(paths)
 
-    # Clear the old pages from the documentation
+    # Keep the frontmatter of the old pages, then clear them from the documentation
+    frontmatter = read_frontmatter(args.api_ref_dir)
     clear_old_pages(args.api_ref_dir, args.dry_run)
     # Write the new module pages to the documentation
-    write_module_pages(args.api_ref_dir, modules, args.dry_run)
+    write_module_pages(args.api_ref_dir, modules, frontmatter, args.dry_run)
 
     # Update the SUMMARY.md file unless the user requested to skip it
     if not args.skip_summary:

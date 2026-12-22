@@ -16,7 +16,7 @@ An **on-ramp** converts **fiat into crypto**. You quote a rail, open the on-ramp
 <tr><td><strong>User acts</strong></td><td>Off-chain — pays fiat via a URL or deposit instructions</td></tr>
 <tr><td><strong>On-chain signing</strong></td><td>None</td></tr>
 <tr><td><strong>You need</strong></td><td>A KYC-verified account, an on-ramp <code>products_provider_id</code>, a <code>destination_id</code> (wallet that receives the crypto), and a write-enabled API key</td></tr>
-<tr><td><strong>Tracks via</strong></td><td><code>display_status</code> on the activity</td></tr>
+<tr><td><strong>Tracks via</strong></td><td><code>displayStatus</code> on the activity</td></tr>
 </tbody></table>
 
 ## Prerequisites
@@ -43,25 +43,31 @@ The response is a signed `quote` envelope. You pass it back **unchanged** in the
 ```json
 {
   "quote": {
-    "quote_payload": {
+    "quotePayload": {
       "id": "9b2c1d0e-3f4a-5b6c-7d8e-9f0a1b2c3d4e",
-      "account_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
-      "target_id": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
-      "target_type": "onramp",
-      "asset_in": { "code": "BRL", "type": "fiat", "amount": "100" },
-      "asset_out": { "code": "USDC", "type": "crypto", "amount": "19500000" },
-      "product_fee": { "code": "BRL", "type": "fiat", "amount": "1.5" },
-      "price": "0.195",
-      "expiration_date": "2026-07-15T18:45:00Z",
-      "exp": 1784138700
+      "accountId": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "targetId": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
+      "targetType": "onramp",
+      "assetIn": { "code": "BRL", "type": "fiat", "amount": "100" },
+      "assetOut": { "code": "USDC", "type": "crypto", "amount": "19500000" },
+      "productFee": { "code": "BRL", "type": "fiat", "amount": "1.5" },
+      "rate": {
+        "base": { "code": "USDC", "type": "crypto" },
+        "quote": { "code": "BRL", "type": "fiat" },
+        "price": "5.0513"
+      },
+      "expirationDate": "2026-07-15T18:45:00Z",
+      "exp": "1784138700"
     },
     "signature": "MEUCIQD…"
   }
 }
 ```
 
+`rate.price` is how many units of `rate.quote` one unit of `rate.base` is worth, before fees: here 5.0513 BRL per USDC. Read the rate from `rate`. The payload also has a `price` field with the same value, but it's deprecated and will be removed on 2027-01-21.
+
 {% hint style="warning" %}
-Quotes expire (`expiration_date` / `exp`). Create the on-ramp promptly, and request a fresh quote if it lapses.
+Quotes expire (`expirationDate` / `exp`). Create the on-ramp promptly, and request a fresh quote if it lapses.
 {% endhint %}
 
 ## Step 2 — Create the on-ramp
@@ -81,33 +87,33 @@ curl -X POST "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_
   }'
 ```
 
-The response gives you the new activity's `ticket_id` and **one** of two payment payloads:
+The response gives you the new activity's `ticketId` and **one** of two payment payloads:
 
-**A checkout URL** (`url_payload`) — send the user to a hosted provider flow (e.g. a card checkout):
+**A checkout URL** (`urlPayload`) — send the user to a hosted provider flow (e.g. a card checkout):
 
 ```json
 {
-  "ticket_id": "c0ffee00-1234-5678-9abc-def012345678",
-  "url_payload": {
+  "ticketId": "c0ffee00-1234-5678-9abc-def012345678",
+  "urlPayload": {
     "url": "https://buy.provider.example/session/abc123",
-    "expires_at": 1784138700
+    "expiresAt": "1784138700"
   }
 }
 ```
 
-**Deposit instructions** (`deposit_payload`) — show the user where to send the fiat:
+**Deposit instructions** (`depositPayload`) — show the user where to send the fiat:
 
 ```json
 {
-  "ticket_id": "c0ffee00-1234-5678-9abc-def012345678",
-  "deposit_payload": {
-    "deposit_key": "710969000000431628",
-    "deposit_code": "00020126580014br.gov.bcb.pix…"
+  "ticketId": "c0ffee00-1234-5678-9abc-def012345678",
+  "depositPayload": {
+    "depositKey": "710969000000431628",
+    "depositCode": "00020126580014br.gov.bcb.pix…"
   }
 }
 ```
 
-`deposit_key` is the rail-agnostic destination (a PIX key, a CLABE, a bank reference); `deposit_code` is an optional copy-and-paste / QR value (for example, a PIX BR Code). Render whichever fields are present.
+`depositKey` is the rail-agnostic destination (a PIX key, a CLABE, a bank reference); `depositCode` is an optional copy-and-paste / QR value (for example, a PIX BR Code). Render whichever fields are present.
 
 ## Step 3 — The user pays
 
@@ -115,7 +121,7 @@ The user completes payment off-platform — on the checkout URL, or by sending f
 
 ## Step 4 — Track to completion
 
-Poll the activity by its `ticket_id` and watch `display_status`.
+Poll the activity by its `ticketId` and watch `displayStatus`.
 
 ```bash
 curl "https://backend.pay.kiichain.io/tickets/v1/$KII_TICKET_ID" \
@@ -127,13 +133,18 @@ curl "https://backend.pay.kiichain.io/tickets/v1/$KII_TICKET_ID" \
   "ticket": {
     "id": "c0ffee00-1234-5678-9abc-def012345678",
     "type": "onramp",
-    "amount_usd": "19.5",
-    "display_status": "processing"
+    "instrumentId": "7f6e5d4c-3b2a-1c0d-9e8f-7a6b5c4d3e2f",
+    "amountUsd": "19.5",
+    "displayStatus": "processing"
   }
 }
 ```
 
-`display_status` moves `pending` → `processing` → **`fulfilled`** once the provider settles the crypto to the destination wallet. Terminal values are `fulfilled`, `failed`, `canceled`, `refunded`, and `expired`. If you need to re-show the payment instructions while the activity is still open, call `GET /tickets/v1/{ticketId}/pending_user_actions` — for an on-ramp it returns the `url_payload` again.
+{% hint style="warning" %}
+Read the rail from `instrumentId`. The ticket still returns `productProviderId` with the same ID, but it's deprecated and will be removed on 2027-01-21.
+{% endhint %}
+
+`displayStatus` moves `pending` → `processing` → **`fulfilled`** once the provider settles the crypto to the destination wallet. Terminal values are `fulfilled`, `failed`, `canceled`, `refunded`, and `expired`. If you need to re-show the payment instructions while the activity is still open, call `GET /tickets/v1/{ticketId}/pending_user_actions` — for an on-ramp it returns the `urlPayload` again.
 
 ## Full example
 
@@ -174,12 +185,12 @@ const created = await kiiFetch(
   { account_id: ACCOUNT_ID, destination_id: DESTINATION_ID, quote },
 ).then((r) => r.json());
 
-const ticketId = created.ticket_id;
-if (created.deposit_payload) {
-  console.log("Pay to:", created.deposit_payload.deposit_key);
-  console.log("Copy-paste / QR:", created.deposit_payload.deposit_code);
+const ticketId = created.ticketId;
+if (created.depositPayload) {
+  console.log("Pay to:", created.depositPayload.depositKey);
+  console.log("Copy-paste / QR:", created.depositPayload.depositCode);
 } else {
-  console.log("Complete payment at:", created.url_payload.url);
+  console.log("Complete payment at:", created.urlPayload.url);
 }
 
 // 4 · Poll until the activity is terminal.
@@ -190,7 +201,7 @@ while (!TERMINAL.has(status)) {
   const { ticket } = await kiiFetch("GET", `/tickets/v1/${ticketId}`).then((r) =>
     r.json(),
   );
-  status = ticket.display_status;
+  status = ticket.displayStatus;
   console.log("status:", status);
 }
 console.log(status === "fulfilled" ? "On-ramp complete 🎉" : `Ended as ${status}`);
