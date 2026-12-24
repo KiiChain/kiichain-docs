@@ -45,6 +45,12 @@ description: >-
 {% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/roles" method="get" %}
 {% endopenapi-operation %}
 
+{% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/sessions" method="get" %}
+{% endopenapi-operation %}
+
+{% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/sessions/{sessionId}" method="delete" %}
+{% endopenapi-operation %}
+
 {% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/settings" method="get" %}
 {% endopenapi-operation %}
 
