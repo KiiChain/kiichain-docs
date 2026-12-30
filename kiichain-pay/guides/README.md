@@ -43,7 +43,7 @@ flowchart LR
 |                         | On-ramp                                                        | Off-ramp                              | FX swap                                                           | DEX swap                                  |
 | ----------------------- | -------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
 | **Direction**           | Fiat → Crypto                                                  | Crypto → Fiat                         | Crypto → Crypto                                                   | Crypto → Crypto (cross-chain)             |
-| **Quote**               | `GET …/products-providers/{id}/quote`                          | `GET …/products-providers/{id}/quote` | `GET …/instruments/{id}/quote`                                    | `POST /market/v1/dex/quote`               |
+| **Quote**               | `GET …/instruments/{id}/quote`                                 | `GET …/instruments/{id}/quote`        | `GET …/instruments/{id}/quote`                                    | `POST /market/v1/dex/quote`               |
 | **Create**              | `POST …/products-providers/{id}/onramp` <br/>_(market module)_ | `POST /tickets/v1/offramp`            | `POST /tickets/v1/swap`                                           | — _(no activity)_                         |
 | **How the user acts**   | Pay fiat off-platform                                          | Execute on-chain tx                   | Execute on-chain tx                                               | Sign & broadcast the returned tx yourself |
 | **On-chain signing**    | None                                                           | `execute` (delegated) or self-sign    | `execute` (delegated) or self-sign                                | Self-sign (external wallet)               |
@@ -54,7 +54,7 @@ flowchart LR
 
 ## Discovering rails and IDs
 
-Each create call needs IDs — a `products_provider_id` or `instrument_id`, your `account_id`, and sometimes a destination. Here is where they come from. All base URLs are `https://backend.pay.kiichain.io` (production).
+Each create call needs IDs — an instrument ID, your `account_id`, and sometimes a destination. Here is where they come from. All base URLs are `https://backend.pay.kiichain.io` (production).
 
 ### Your user and account IDs
 
@@ -67,32 +67,52 @@ curl https://backend.pay.kiichain.io/users/v1/users/me \
 
 An account can have more than one; `GET /accounts/v1/users/{userId}/accounts` lists them all as full `Account` objects (each with an `id`).
 
-### On-ramp & off-ramp rails — products-providers
+### On-ramp & off-ramp rails — instruments
 
-A **products-provider** pairs a product (a crypto token, or a fiat asset) with a provider, in one direction. Its `id` is the `products_provider_id` you use for the quote and the create call.
+A rail is an **instrument** of type `onramp` or `offramp`: a product (usually a crypto token, sometimes a fiat asset) and a fiat currency, through one provider, in one direction. Ask for both types, since the list only returns FX pairs by default.
 
 ```bash
-curl "https://backend.pay.kiichain.io/market/v1/products-providers?account_id=$KII_ACCOUNT_ID" \
+curl "https://backend.pay.kiichain.io/market/v1/instruments?types=onramp&types=offramp&account_id=$KII_ACCOUNT_ID" \
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
-Each entry in `productsProviders[]` carries:
+Each entry in `instruments[]` carries:
 
 <table><thead><tr><th width="220">Field</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>id</code></td><td>The <code>products_provider_id</code> for quotes and creation.</td></tr>
+<tr><td><code>id</code></td><td>The rail's ID, for quotes, limits and creation. The off-ramp create call takes it as <code>products_provider_id</code>.</td></tr>
 <tr><td><code>type</code></td><td><strong>Direction</strong> — <code>"onramp"</code> or <code>"offramp"</code>. This is how you tell them apart.</td></tr>
-<tr><td><code>product</code></td><td>The crypto leg. <code>product.chainToken</code> gives the token (<code>token.symbol</code>, <code>token.decimals</code>, <code>contractAddress</code>) and chain (<code>chain.chainId</code>); <code>product.type</code> is <code>"crypto"</code> or <code>"fiat"</code>.</td></tr>
-<tr><td><code>fiatAsset</code></td><td>The fiat leg — <code>{ code, name, symbol }</code> (ISO 4217).</td></tr>
+<tr><td><code>productBase</code>, <code>productQuote</code></td><td>The two legs. <code>type</code> is <code>"crypto"</code> or <code>"fiat"</code>. A crypto leg has <code>chainToken</code>, with the token (<code>token.symbol</code>, <code>token.decimals</code>, <code>contractAddress</code>) and chain (<code>chain.chainId</code>). A fiat leg has <code>fiatAsset</code> — <code>{ code, name, symbol }</code> (ISO 4217).</td></tr>
 <tr><td><code>provider</code></td><td>The provider — <code>provider.name</code>, etc.</td></tr>
-<tr><td><code>enabled</code></td><td>Whether the rail is currently available.</td></tr>
+<tr><td><code>enabled</code></td><td>Whether the rail is currently available. The list also returns disabled rails, so keep only those with <code>true</code>.</td></tr>
 <tr><td><code>availability</code></td><td>Whether <strong>your account</strong> can use the rail: <code>allowed</code>, and a <code>reason</code> when it can't. See <a href="../introduction/kyc.md#what-your-account-can-use">What your account can use</a>.</td></tr>
 </tbody></table>
 
-Min/max amounts live on a separate call: `GET /market/v1/products-providers/{id}/limits` returns `limits` with `min_fiat_amount`, `max_fiat_amount`, `min_token_amount`, `max_token_amount`.
+{% hint style="warning" %}
+Either leg can be the fiat one. The base is the asset the rate is given per, not the asset the user pays with, so check each leg's `type` and use the rail's `type` for the direction. When both legs are fiat, the base is the product.
+{% endhint %}
+
+Min/max amounts live on a separate call: `GET /market/v1/instruments/{id}/limits?account_id={accountId}` returns `limits` with `minBaseAmount`, `maxBaseAmount`, `minQuoteAmount`, `maxQuoteAmount`. Base amounts are for `productBase` and quote amounts for `productQuote`. A limit is empty when there's no known one. Rails take no `side` on quotes or limits.
+
+#### Moving from products-providers
+
+The `products-providers` read endpoints are **deprecated**. They still work and return the same responses, but new integrations should use the instrument endpoints. IDs don't change: a rail's `products_provider_id` is its instrument `id`.
+
+| Deprecated                                       | Use instead                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| `GET /market/v1/products-providers`              | `GET /market/v1/instruments?types=onramp&types=offramp`     |
+| `GET /market/v1/products-providers/{id}`         | `GET /market/v1/instruments/{id}`                           |
+| `GET /market/v1/products-providers/{id}/quote`   | `GET /market/v1/instruments/{id}/quote`                     |
+| `GET /market/v1/products-providers/{id}/limits`  | `GET /market/v1/instruments/{id}/limits`                    |
+
+Before you switch:
+
+- **Scope:** the instrument endpoints need `market.instruments.read`. A key with only `market.products.read` or `market.products_providers.read` can't call them.
+- **Response shape:** `product` and `fiatAsset` become `productBase` and `productQuote`, and the fiat and token limits become base and quote limits.
+- **Creating an on-ramp:** `POST /market/v1/products-providers/{id}/onramp` is **not** deprecated. Keep using it, with the instrument `id`.
 
 ### FX swap pairs — instruments
 
-An **instrument** is a swap pair (base → quote). Its `id` is the `instrument_id`.
+An **instrument** of type `fx` is a swap pair (base → quote), and the list returns only these when you don't send `types`. Its `id` is the `instrument_id`.
 
 ```bash
 curl "https://backend.pay.kiichain.io/market/v1/instruments?account_id=$KII_ACCOUNT_ID" \

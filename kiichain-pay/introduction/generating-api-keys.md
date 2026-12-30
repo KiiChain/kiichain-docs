@@ -121,7 +121,7 @@ const signingKey = createPrivateKey({
 });
 
 /**
- * `path` must include the query string, e.g. "/market/v1/products-providers?account_id=…".
+ * `path` must include the query string, e.g. "/market/v1/instruments?account_id=…".
  */
 export async function kiiFetch(method: string, path: string, body?: unknown) {
   method = method.toUpperCase();
@@ -180,7 +180,7 @@ var writeMethods = map[string]bool{
 }
 
 // KiiRequest builds and sends a signed KiiChain Pay API request.
-// path must include the query string, e.g. "/market/v1/products-providers?account_id=…".
+// path must include the query string, e.g. "/market/v1/instruments?account_id=…".
 func KiiRequest(method, path string, body []byte) (*http.Response, error) {
 	apiKey := os.Getenv("KII_API_KEY")   // the opaque "api_key"
 	privKey := os.Getenv("KII_PRIV_KEY") // base64url "priv_key", shown once

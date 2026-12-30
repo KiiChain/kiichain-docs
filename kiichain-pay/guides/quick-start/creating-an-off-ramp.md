@@ -16,14 +16,14 @@ An **off-ramp** converts **crypto into fiat**, paid out to a bank account. Unlik
 <tr><td><strong>Create endpoint</strong></td><td><code>POST /tickets/v1/offramp</code></td></tr>
 <tr><td><strong>User acts</strong></td><td>On-chain — executes the returned transaction</td></tr>
 <tr><td><strong>On-chain signing</strong></td><td>Delegated Kii Wallet (server-side) or external wallet (self-sign)</td></tr>
-<tr><td><strong>You need</strong></td><td>A KYC-verified account, an off-ramp <code>products_provider_id</code>, a <strong>bank</strong> <code>withdraw_destination_id</code>, and a delegated Kii Wallet (for the primary path)</td></tr>
+<tr><td><strong>You need</strong></td><td>A KYC-verified account, an off-ramp instrument ID, a <strong>bank</strong> <code>withdraw_destination_id</code>, and a delegated Kii Wallet (for the primary path)</td></tr>
 <tr><td><strong>Tracks via</strong></td><td><code>displayStatus</code> on the activity</td></tr>
 </tbody></table>
 
 ## Prerequisites
 
 - A KiiChain Pay account that has completed [KYC](../../introduction/kyc.md), with its [Kii Wallet](../../introduction/internal-wallets.md) [delegated](../../introduction/privy-delegated-access.md) if you want KiiChain Pay to sign the on-chain step for you.
-- An [API key](../../introduction/generating-api-keys.md) with `tickets.tickets.write` and (for the delegated path) `blockchain.transactions.execute`; write calls must be signed.
+- An [API key](../../introduction/generating-api-keys.md) with `market.instruments.read`, `tickets.tickets.write` and (for the delegated path) `blockchain.transactions.execute`; write calls must be signed.
 - Your `account_id`, your on-chain wallet address, and a **bank withdrawal destination**.
 
 ### Set up a bank withdrawal destination
@@ -34,23 +34,27 @@ The fiat payout goes to a confirmed **bank** destination. If you don't have one 
 2. `POST /accounts/v1/accounts/{accountId}/withdrawal_destinations` — register it with `{ rail_code, rail_version, payload, name }`.
 3. `POST …/withdrawal_destinations/{destinationId}:confirm` — confirm with the `verify_code` you receive. On a [subaccount](../../introduction/subaccounts.md#withdrawal-destinations) skip this step: the destination is confirmed on registration.
 
-Then list your destinations and pick the `id` of the `"bank"` one — that's your `withdraw_destination_id`. The examples assume `KII_API_KEY`, `KII_ACCOUNT_ID`, `KII_ADDRESS` (your `0x…` wallet address), and `KII_WITHDRAW_DEST_ID` are set.
+Then list your destinations and pick the `id` of the `"bank"` one — that's your `withdraw_destination_id`. The examples assume `KII_API_KEY`, `KII_ACCOUNT_ID`, `KII_ADDRESS` (your `0x…` wallet address), `KII_WITHDRAW_DEST_ID`, and `KII_INSTRUMENT_ID` (the rail's ID) are set.
 
 ## Step 1 — Get a quote
 
-Find an **off-ramp** rail (a `products-provider` whose `type` is `"offramp"`) and quote it for the **crypto amount** you want to sell. For an off-ramp the `amount` is crypto in **atoms** (smallest unit).
+Find an **off-ramp** rail (an [instrument](../README.md#on-ramp-and-off-ramp-rails-instruments) whose `type` is `"offramp"`) and quote it for the **crypto amount** you want to sell. For an off-ramp the `amount` is crypto in **atoms** (smallest unit), and there is no `side` to send.
 
 ```bash
 # 25 USDC (6 decimals) → 25000000 atoms
-curl "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_PP_ID/quote?amount=25000000&account_id=$KII_ACCOUNT_ID" \
+curl "https://backend.pay.kiichain.io/market/v1/instruments/$KII_INSTRUMENT_ID/quote?amount=25000000&account_id=$KII_ACCOUNT_ID" \
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
 The response is a signed `quote` envelope with `targetType: "offramp"`; pass it back unchanged in the next step. Quotes expire — check `expirationDate` / `exp`.
 
+{% hint style="warning" %}
+If you list or quote rails with `GET /market/v1/products-providers`, those endpoints are deprecated. See [Moving from products-providers](../README.md#moving-from-products-providers).
+{% endhint %}
+
 ## Step 2 — Create the off-ramp
 
-Create the activity with the quote, your `account_id`, `user_chain_address`, and the bank `withdraw_destination_id`. This is a signed **write** request.
+Create the activity with the quote, your `account_id`, `user_chain_address`, and the bank `withdraw_destination_id`. The instrument ID goes in `products_provider_id`. This is a signed **write** request.
 
 ```bash
 curl -X POST "https://backend.pay.kiichain.io/tickets/v1/offramp" \
@@ -59,7 +63,7 @@ curl -X POST "https://backend.pay.kiichain.io/tickets/v1/offramp" \
   -H "x-signature: $KII_SIGNATURE" \
   -H "Content-Type: application/json" \
   -d '{
-    "products_provider_id": "'"$KII_PP_ID"'",
+    "products_provider_id": "'"$KII_INSTRUMENT_ID"'",
     "account_id": "'"$KII_ACCOUNT_ID"'",
     "user_chain_address": "'"$KII_ADDRESS"'",
     "withdraw_destination_id": "'"$KII_WITHDRAW_DEST_ID"'",
@@ -156,23 +160,26 @@ const ADDRESS = process.env.KII_ADDRESS!; // your 0x… wallet address
 const WITHDRAW_DEST_ID = process.env.KII_WITHDRAW_DEST_ID!; // confirmed bank destination
 
 // 1 · Find an off-ramp rail (USDC → BRL) and quote 25 USDC (atoms).
-const { productsProviders } = await kiiFetch(
+const { instruments } = await kiiFetch(
   "GET",
-  `/market/v1/products-providers?account_id=${ACCOUNT_ID}`,
+  `/market/v1/instruments?types=offramp&account_id=${ACCOUNT_ID}`,
 ).then((r) => r.json());
 
-const rail = productsProviders.find(
-  (pp: any) =>
-    pp.type === "offramp" &&
-    pp.enabled &&
-    pp.product.chainToken?.token.symbol === "USDC" &&
-    pp.fiatAsset.code === "BRL",
-);
+// Either leg can be the fiat one, so look at both.
+const rail = instruments.find((instrument: any) => {
+  const legs = [instrument.productBase, instrument.productQuote];
+  return (
+    instrument.enabled &&
+    instrument.availability.allowed &&
+    legs.some((leg) => leg.chainToken?.token.symbol === "USDC") &&
+    legs.some((leg) => leg.fiatAsset?.code === "BRL")
+  );
+});
 if (!rail) throw new Error("no matching off-ramp rail");
 
 const { quote } = await kiiFetch(
   "GET",
-  `/market/v1/products-providers/${rail.id}/quote?amount=25000000&account_id=${ACCOUNT_ID}`,
+  `/market/v1/instruments/${rail.id}/quote?amount=25000000&account_id=${ACCOUNT_ID}`,
 ).then((r) => r.json());
 
 // 2 · Create the off-ramp — returns the ticket and the tx to execute.
