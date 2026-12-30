@@ -16,6 +16,19 @@ Both this reference and the Postman collection are regenerated automatically on 
 [Generating API keys](../introduction/generating-api-keys.md) covers authentication and request signing. The [Guides](../guides/README.md) walk through full on-ramp, off-ramp, FX and DEX flows end to end.
 {% endhint %}
 
+## Deprecated endpoints
+
+{% hint style="warning" %}
+These [Market](market.md) endpoints are **deprecated**. They still work, but move your integration to the instrument endpoints:
+
+- `GET /market/v1/products-providers`
+- `GET /market/v1/products-providers/{id}`
+- `GET /market/v1/products-providers/{id}/quote`
+- `GET /market/v1/products-providers/{id}/limits`
+
+See [Moving from products-providers](../guides/README.md#moving-from-products-providers) for each replacement and what changes.
+{% endhint %}
+
 ## Withdrawal destinations and recipients
 
 Withdrawal destinations are the bank accounts and crypto wallets an account is paid out to. Their endpoints live in the [Accounts](accounts.md) module. Read [Withdrawal destinations](../introduction/withdrawal-destinations.md) for the concepts and the full flow.
