@@ -48,6 +48,10 @@ curl "https://backend.pay.kiichain.io/market/v1/instruments/$KII_INSTRUMENT_ID/q
 
 The response is a signed `quote` envelope with `targetType: "offramp"`; pass it back unchanged in the next step. Quotes expire — check `expirationDate` / `exp`.
 
+{% hint style="warning" %}
+If you list or quote rails with `GET /market/v1/products-providers`, those endpoints are deprecated. See [Moving from products-providers](../README.md#moving-from-products-providers).
+{% endhint %}
+
 ## Step 2 — Create the off-ramp
 
 Create the activity with the quote, your `account_id`, `user_chain_address`, and the bank `withdraw_destination_id`. The instrument ID goes in `products_provider_id`. This is a signed **write** request.

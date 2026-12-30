@@ -70,6 +70,10 @@ The response is a signed `quote` envelope. You pass it back **unchanged** in the
 Quotes expire (`expirationDate` / `exp`). Create the on-ramp promptly, and request a fresh quote if it lapses.
 {% endhint %}
 
+{% hint style="warning" %}
+If you list or quote rails with `GET /market/v1/products-providers`, those endpoints are deprecated. See [Moving from products-providers](../README.md#moving-from-products-providers).
+{% endhint %}
+
 ## Step 2 — Create the on-ramp
 
 Send the quote, your `account_id`, and the `destination_id` (the wallet that receives the crypto) to the on-ramp endpoint, with the instrument ID in the path. This is a **write** request, so it must be signed.
