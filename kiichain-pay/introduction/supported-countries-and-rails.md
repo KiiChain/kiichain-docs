@@ -67,7 +67,7 @@ Before the first payout to a new recipient, the payout partner may review it. Th
 
 A rail listed here is one you can **register**. Whether you can **off-ramp** to it also depends on the products enabled for your account:
 
-- `GET /market/v1/products-providers?account_id={accountId}` lists the off-ramp products you can use. Each one names its fiat currency (`fiatAsset.code`) and tells you, in `availability`, whether your account is allowed to use it.
+- `GET /market/v1/instruments?types=offramp&account_id={accountId}` lists the off-ramp rails. Each one names its fiat currency (`fiatAsset.code`, on whichever of `productBase` and `productQuote` is fiat) and tells you, in `availability`, whether your account is allowed to use it. Skip those with `enabled` set to `false`.
 - Bank rails can't be used from some jurisdictions. A request from a blocked country is rejected when you register the destination.
 
 <!-- CAPTURA NECESARIA: selector de país y rail en el formulario "Add destination" del dashboard, mostrando por ejemplo Colombia con "Bank transfer" y "Bre-B" -->
