@@ -39,6 +39,12 @@ description: >-
 {% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}" method="get" %}
 {% endopenapi-operation %}
 
+{% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/delete-account" method="post" %}
+{% endopenapi-operation %}
+
+{% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/delete-account/code" method="post" %}
+{% endopenapi-operation %}
+
 {% openapi-operation spec="kiichain-pay-swagger" path="/users/v1/users/{userId}/language" method="patch" %}
 {% endopenapi-operation %}
 
