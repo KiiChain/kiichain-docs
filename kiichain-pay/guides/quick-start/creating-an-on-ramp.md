@@ -15,7 +15,7 @@ An **on-ramp** converts **fiat into crypto**. You quote a rail, open the on-ramp
 <tr><td><strong>Create endpoint</strong></td><td><code>POST /market/v1/products-providers/{id}/onramp</code> (market module)</td></tr>
 <tr><td><strong>User acts</strong></td><td>Off-chain — pays fiat via a URL or deposit instructions</td></tr>
 <tr><td><strong>On-chain signing</strong></td><td>None</td></tr>
-<tr><td><strong>You need</strong></td><td>A KYC-verified account, an on-ramp <code>products_provider_id</code>, a <code>destination_id</code> (wallet that receives the crypto), and a write-enabled API key</td></tr>
+<tr><td><strong>You need</strong></td><td>A KYC-verified account, an on-ramp instrument ID, a <code>destination_id</code> (wallet that receives the crypto), and a write-enabled API key</td></tr>
 <tr><td><strong>Tracks via</strong></td><td><code>displayStatus</code> on the activity</td></tr>
 </tbody></table>
 
@@ -23,7 +23,7 @@ An **on-ramp** converts **fiat into crypto**. You quote a rail, open the on-ramp
 
 - A KiiChain Pay account that has completed [KYC](../../introduction/kyc.md).
 - An [API key](../../introduction/generating-api-keys.md); write calls must be signed (see [Sign write requests](../../introduction/generating-api-keys.md#4.-sign-write-requests)).
-- Your `account_id` and a **wallet destination** that will receive the crypto — see [Discovering rails & IDs](../README.md#discovering-rails-and-ids). The examples assume `KII_API_KEY`, `KII_ACCOUNT_ID`, and `KII_DESTINATION_ID` are set.
+- Your `account_id` and a **wallet destination** that will receive the crypto — see [Discovering rails & IDs](../README.md#discovering-rails-and-ids). The examples assume `KII_API_KEY`, `KII_ACCOUNT_ID`, `KII_DESTINATION_ID`, and `KII_INSTRUMENT_ID` (the rail's ID) are set.
 
 {% hint style="info" %}
 Check the rail's `availability.allowed` before quoting. When it's `false`, its `reason` tells you what's missing, such as KYC or a country the fiat requires — see [What your account can use](../../introduction/kyc.md#what-your-account-can-use). Some providers also require their own KYC in certain countries. If so, the create call will tell you — see [Provider KYC / KYB](../../introduction/kyc.md#provider-kyc-kyb).
@@ -31,10 +31,10 @@ Check the rail's `availability.allowed` before quoting. When it's `false`, its `
 
 ## Step 1 — Get a quote
 
-Find an **on-ramp** rail (a `products-provider` whose `type` is `"onramp"`) and quote it for the **fiat amount** the user wants to spend. For an on-ramp the `amount` is fiat in decimal units.
+Find an **on-ramp** rail (an [instrument](../README.md#on-ramp-and-off-ramp-rails-instruments) whose `type` is `"onramp"`) and quote it for the **fiat amount** the user wants to spend. For an on-ramp the `amount` is fiat in decimal units, and there is no `side` to send.
 
 ```bash
-curl "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_PP_ID/quote?amount=100&account_id=$KII_ACCOUNT_ID" \
+curl "https://backend.pay.kiichain.io/market/v1/instruments/$KII_INSTRUMENT_ID/quote?amount=100&account_id=$KII_ACCOUNT_ID" \
   -H "Authorization: APIKey $KII_API_KEY"
 ```
 
@@ -72,10 +72,10 @@ Quotes expire (`expirationDate` / `exp`). Create the on-ramp promptly, and reque
 
 ## Step 2 — Create the on-ramp
 
-Send the quote, your `account_id`, and the `destination_id` (the wallet that receives the crypto) to the on-ramp endpoint. This is a **write** request, so it must be signed.
+Send the quote, your `account_id`, and the `destination_id` (the wallet that receives the crypto) to the on-ramp endpoint, with the instrument ID in the path. This is a **write** request, so it must be signed.
 
 ```bash
-curl -X POST "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_PP_ID/onramp" \
+curl -X POST "https://backend.pay.kiichain.io/market/v1/products-providers/$KII_INSTRUMENT_ID/onramp" \
   -H "Authorization: APIKey $KII_API_KEY" \
   -H "x-timestamp: $KII_TIMESTAMP" \
   -H "x-signature: $KII_SIGNATURE" \
@@ -157,25 +157,27 @@ const ACCOUNT_ID = process.env.KII_ACCOUNT_ID!;
 const DESTINATION_ID = process.env.KII_DESTINATION_ID!; // wallet that receives the crypto
 
 // 1 · Find an on-ramp rail (BRL → USDC in this example).
-const { productsProviders } = await kiiFetch(
+const { instruments } = await kiiFetch(
   "GET",
-  `/market/v1/products-providers?account_id=${ACCOUNT_ID}`,
+  `/market/v1/instruments?types=onramp&account_id=${ACCOUNT_ID}`,
 ).then((r) => r.json());
 
-const rail = productsProviders.find(
-  (pp: any) =>
-    pp.type === "onramp" &&
-    pp.enabled &&
-    pp.availability.allowed &&
-    pp.fiatAsset.code === "BRL" &&
-    pp.product.chainToken?.token.symbol === "USDC",
-);
+// Either leg can be the fiat one, so look at both.
+const rail = instruments.find((instrument: any) => {
+  const legs = [instrument.productBase, instrument.productQuote];
+  return (
+    instrument.enabled &&
+    instrument.availability.allowed &&
+    legs.some((leg) => leg.fiatAsset?.code === "BRL") &&
+    legs.some((leg) => leg.chainToken?.token.symbol === "USDC")
+  );
+});
 if (!rail) throw new Error("no matching on-ramp rail");
 
 // 2 · Quote it for the fiat amount the user will pay (decimals).
 const { quote } = await kiiFetch(
   "GET",
-  `/market/v1/products-providers/${rail.id}/quote?amount=100&account_id=${ACCOUNT_ID}`,
+  `/market/v1/instruments/${rail.id}/quote?amount=100&account_id=${ACCOUNT_ID}`,
 ).then((r) => r.json());
 
 // 3 · Open the on-ramp.
